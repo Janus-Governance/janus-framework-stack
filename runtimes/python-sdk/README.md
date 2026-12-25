@@ -3,21 +3,15 @@
 Minimal append-only event logger for Janus governance demos.
 No external dependencies.
 
-This is an illustrative technical implementation, not a conformity claim. Its ASCII output labels (`E-`) are implementation-specific legacy labels; Janus Core Lite v0.2 uses E− and remains the normative source.
+[Janus Core Lite v0.2 Stable](https://github.com/Janus-Governance/janus-governance-core/blob/janus-core-lite-v0.2.0/core/lite/JANUS_CORE_LITE_v0.2.md) is the normative reference for Framework guidance. The SDK is illustrative. Its legacy output labels (`E+` and `E-`) summarize observed and missing expectations in the demo.
 
 ---
 
 ## Quick Start
 
-Run from repo root.
+Run from the root of a fresh checkout. The quickstart uses a disposable demo log. Its output summarizes the example's expectations.
 
-**Step 1 — Clear the log (required for a clean run):**
-
-```sh
-rm -f runtimes/python-sdk/janus/janus_events.jsonl
-```
-
-**Step 2 — Run the quickstart demo:**
+**Step 1 — Run the quickstart demo:**
 
 ```sh
 python3 runtimes/python-sdk/quickstart.py
@@ -33,7 +27,7 @@ E+: ['event_ok']
 E-: ['event_missing']
 ```
 
-**Step 3 — View the governance report:**
+**Step 2 — View the governance report:**
 
 ```sh
 python3 runtimes/python-sdk/janus/cli.py report
@@ -54,10 +48,9 @@ Status: ⚠️ Missing expected events
 ## Secondary example
 
 `example.py` demonstrates additional SDK features: `@governed`, `report()`, and `human_decision()`.
-Run it separately on a fresh log — do not mix it with the quickstart flow.
+Use a separate fresh checkout for this example.
 
 ```sh
-rm -f runtimes/python-sdk/janus/janus_events.jsonl
 python3 runtimes/python-sdk/example.py
 ```
 

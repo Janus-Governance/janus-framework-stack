@@ -4,7 +4,7 @@
 
 Janus is a governance evaluation model where actions that require oversight must produce structured evidence.
 
-This document is informative. It presents an illustrative completeness model; it does not add a Core requirement or establish conformity. Janus Core Lite v0.2 remains the normative source.
+This document is informative. It presents an illustrative completeness model; it does not add a Core requirement or establish conformity. [Janus Core Lite v0.2 Stable](https://github.com/Janus-Governance/janus-governance-core/blob/janus-core-lite-v0.2.0/core/lite/JANUS_CORE_LITE_v0.2.md) remains the normative source.
 
 Janus distinguishes two types of evidence:
 

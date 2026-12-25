@@ -1,6 +1,6 @@
 # Framework Glossary (Non-Normative)
 
-This glossary is a non-normative interpretive aid. Janus Core Lite v0.2 Draft is the primary normative authority; if this document conflicts with the Core, the Core controls.
+This glossary is a non-normative interpretive aid. [Janus Core Lite v0.2 Stable](https://github.com/Janus-Governance/janus-governance-core/blob/janus-core-lite-v0.2.0/core/lite/JANUS_CORE_LITE_v0.2.md) is the primary normative authority. It governs how this glossary is interpreted.
 
 Semantic stability guidance: when a term in this glossary is changed, dependent Framework text should be reviewed and updated accordingly.
 
