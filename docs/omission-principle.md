@@ -8,7 +8,7 @@ Janus also records what should have happened but did not.
 In Janus, omission is not silence.
 Omission is structured evidence.
 
-This document is informative. Janus Core Lite v0.2 is the normative source and defines the conditions for E−.
+This document is informative. [Janus Core Lite v0.2 Stable](https://github.com/Janus-Governance/janus-governance-core/blob/janus-core-lite-v0.2.0/core/lite/JANUS_CORE_LITE_v0.2.md) is the normative source and defines the conditions for E−.
 
 ## 2. Classical Model vs Janus Model
 

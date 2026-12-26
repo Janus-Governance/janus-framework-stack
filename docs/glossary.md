@@ -1,6 +1,6 @@
 # Framework Glossary (Non-Normative)
 
-This glossary is a non-normative interpretive aid. Janus Core Lite v0.2 Draft is the primary normative authority; if this document conflicts with the Core, the Core controls.
+This glossary is a non-normative interpretive aid. [Janus Core Lite v0.2 Stable](https://github.com/Janus-Governance/janus-governance-core/blob/janus-core-lite-v0.2.0/core/lite/JANUS_CORE_LITE_v0.2.md) is the primary normative authority. If this glossary conflicts with Core, Core prevails. Maintainers record the divergence and preserve the glossary's revision history under Core §2.
 
 Semantic stability guidance: when a term in this glossary is changed, dependent Framework text should be reviewed and updated accordingly.
 
@@ -19,17 +19,9 @@ Adapters do not define Core semantics; they implement a mapping.
 
 ### `AUDIT_LOG`
 
-An append-only log that records audit-relevant events, evaluations, and attestations needed to support review.
+The logical append-only log for the canonical governance events `HUMAN_DECISION` and `OMISSION_DETECTED` defined in Core §3.
 
-`AUDIT_LOG` entries MAY reference records from `MANAGEMENT_LOG` and `SCHEMA_LOG` when relevant, and MAY also represent governance events that do not originate in those logs (e.g., `OMISSION_DETECTED`).
-
-An `AUDIT_LOG` entry MAY record:
-- gate outcomes and their explanations (`gates`)
-- risk classifications (e.g., R2) and escalation/handling outcomes
-- explicit human accountability events (`HUMAN_DECISION`)
-- omission findings (`OMISSION_DETECTED`) and their supporting omission evidence (E−)
-
-`AUDIT_LOG` entries SHOULD preserve linkability to the originating expectations, scopes, and referenced artifacts.
+Accountability material and audit findings appear in permitted event content, through references, or in derived views. Standalone profile records, including standalone gate outcomes, risk classifications, evaluations, and attestations, stay outside the logical log. They may share physical storage with its events when the logical boundary is preserved.
 
 ### contractRef
 

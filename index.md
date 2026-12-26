@@ -3,7 +3,7 @@
 
 **This repository is the Janus Framework Stack — non-normative interpretation and operational guidance built on top of Janus Core.**
 
-**The normative source is [Janus Core Lite v0.2 Draft](https://github.com/Janus-Governance/janus-governance-core/blob/main/core/lite/JANUS_CORE_LITE_v0.2.md).**
+**The normative source is [Janus Core Lite v0.2 Stable](https://github.com/Janus-Governance/janus-governance-core/blob/janus-core-lite-v0.2.0/core/lite/JANUS_CORE_LITE_v0.2.md).**
 
 This Framework Stack interprets and applies the Core through protocols, runtimes, demos, and observability tools. It does not redefine Core semantics.
 
@@ -14,7 +14,7 @@ Official documentation entry point.
 ---
 
 ## Core specification
-- [Core Lite v0.2 Draft (normative source)](https://github.com/Janus-Governance/janus-governance-core/blob/main/core/lite/JANUS_CORE_LITE_v0.2.md)
+- [Core Lite v0.2 Stable (normative source)](https://github.com/Janus-Governance/janus-governance-core/blob/janus-core-lite-v0.2.0/core/lite/JANUS_CORE_LITE_v0.2.md)
 - The local v0.1 copy is retained as historical material and is not the active normative source.
 
 ## RFCs

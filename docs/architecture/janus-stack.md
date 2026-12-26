@@ -2,7 +2,7 @@
 
 Janus is a governance kernel and layered architecture for auditable systems operating in AI-assisted environments.
 
-This non-normative Framework document describes the conceptual separation of layers. Janus Core Lite v0.2 Draft is the normative source.
+This non-normative Framework document describes the conceptual separation of layers. [Janus Core Lite v0.2 Stable](https://github.com/Janus-Governance/janus-governance-core/blob/janus-core-lite-v0.2.0/core/lite/JANUS_CORE_LITE_v0.2.md) is the normative source.
 
 Any MUST/SHOULD/MAY language here is Framework guidance and does not add to or alter Core requirements.
 

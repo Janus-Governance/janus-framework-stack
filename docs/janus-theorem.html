@@ -140,11 +140,11 @@
       <h1>Illustrative Janus Governance Completeness Model</h1>
       <h2>1. Context</h2>
 <p>Janus is a governance evaluation model where actions that require oversight must produce structured evidence.</p>
-<p>This document is informative. It presents an illustrative completeness model; it does not add a Core requirement or establish conformity. Janus Core Lite v0.2 remains the normative source.</p>
+<p>This document is informative. It presents an illustrative completeness model; it does not add a Core requirement or establish conformity. <a href="https://github.com/Janus-Governance/janus-governance-core/blob/janus-core-lite-v0.2.0/core/lite/JANUS_CORE_LITE_v0.2.md">Janus Core Lite v0.2 Stable</a> remains the normative source.</p>
 <p>Janus distinguishes two types of evidence:</p>
 <p>E+ = evidence explicitly recorded in a system of record E− = evidence derived from a verified absence that meets all conditions in Core §5</p>
 <h2>2. Core Rule</h2>
-<p>Core Lite v0.2 states that a claim is supported if E+ recorded evidence exists OR E− verified omission exists. E− exists only when every condition in Core §5 is met; <code>OMISSION_DETECTED</code> records an instance of E− meeting those conditions.</p>
+<p><a href="https://github.com/Janus-Governance/janus-governance-core/blob/janus-core-lite-v0.2.0/core/lite/JANUS_CORE_LITE_v0.2.md#7-truth-condition">Core Lite v0.2 Stable §7</a> requires relevant, referenceable E+ or E− for the claim being supported. When support relies on E−, the claim stays within the verified omission's scope and cutoff. The applicable policy or profile determines whether that support is sufficient for the conclusion. Core §6 defines <code>OMISSION_DETECTED</code> as the event that records an instance of E− meeting the conditions in Core §5.</p>
 <p>Interpretation, escalation, and accountability MAY require human judgment. Governance evaluation flows may produce <code>OMISSION_DETECTED</code>; they do not originate <code>HUMAN_DECISION</code>.</p>
 <h2>3. Informative Interpretation</h2>
 <p>This document uses “completeness” only as an informal description of examining recorded evidence and verified omissions within a defined evaluation. Core Lite v0.2 does not define E+ and E− as Boolean outcomes, an exhaustive partition, a union called “governance truth”, or an equation for all governance outcomes.</p>
@@ -157,7 +157,7 @@
 <p>Dataset accounting only: 464 + 536 = 1000.</p>
 <p><code>HUMAN_DECISION_REGISTERED</code> is a runtime-specific label associated with the open technical divergence R1-011. The only canonical human-authority event is <code>HUMAN_DECISION</code>.</p>
 <h2>6. Principle</h2>
-<p>This illustrative model adds no completeness definition to the Core. The Core rules quoted above remain controlling.</p>
+<p>This illustrative model adds no completeness definition to the Core. Core Lite v0.2 Stable governs how E+ and E− support claims.</p>
     </main>
   </body>
 </html>

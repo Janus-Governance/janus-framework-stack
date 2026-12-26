@@ -1,6 +1,6 @@
 # Janus Framework Documentation
 
-This documentation provides non-normative Framework interpretation and guidance. The normative source is Janus Core Lite v0.2 Draft; Framework documentation and examples do not redefine it.
+This documentation provides non-normative Framework interpretation and guidance. [Janus Core Lite v0.2 Stable](https://github.com/Janus-Governance/janus-governance-core/blob/janus-core-lite-v0.2.0/core/lite/JANUS_CORE_LITE_v0.2.md) is the normative source for Framework documentation and examples.
 
 ---
 
@@ -14,7 +14,7 @@ This documentation provides non-normative Framework interpretation and guidance.
 
 ## Core specification
 
-- [Core Lite v0.2 Draft (normative source)](https://github.com/Janus-Governance/janus-governance-core/blob/main/core/lite/JANUS_CORE_LITE_v0.2.md)
+- [Core Lite v0.2 Stable (normative source)](https://github.com/Janus-Governance/janus-governance-core/blob/janus-core-lite-v0.2.0/core/lite/JANUS_CORE_LITE_v0.2.md)
 
 ---
 

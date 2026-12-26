@@ -3,8 +3,7 @@
 
 This repository is the Janus Framework Stack — non-normative interpretation and operational guidance built on top of Janus Core.
 
-The normative source is Janus Core Lite v0.2 Draft:
-https://github.com/Janus-Governance/janus-governance-core/blob/main/core/lite/JANUS_CORE_LITE_v0.2.md
+The normative source is [Janus Core Lite v0.2 Stable](https://github.com/Janus-Governance/janus-governance-core/blob/janus-core-lite-v0.2.0/core/lite/JANUS_CORE_LITE_v0.2.md).
 
 This Framework Stack interprets and applies the Core through protocols, runtimes, demos, and observability tools. It does not redefine Core semantics. Runtimes are technical implementations, and demos are illustrative; neither establishes conformity.
 
@@ -21,15 +20,14 @@ Operational governance layer for AI-assisted development.
 
 ### Path A — Python SDK (fastest)
 
-Run from the repository root. No package installation is required.
+Run from the repository root of a fresh checkout with an empty demo history. No package installation is required.
 
 ```bash
-rm -f runtimes/python-sdk/janus/janus_events.jsonl
 python3 runtimes/python-sdk/quickstart.py
 python3 runtimes/python-sdk/janus/cli.py report
 ```
 
-Runs the repository-local Python SDK quickstart and then prints a governance report describing the E+ or E− evidence referenced by that illustrative case.
+The quickstart runs two illustrative cases. The report lists the example's observed and missing expectations.
 
 ---
 
