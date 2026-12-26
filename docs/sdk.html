@@ -83,8 +83,9 @@
       <h2>Developer surface of the Janus Framework</h2>
       <section>
         <p>Normative reference for Framework guidance: <a href="https://github.com/Janus-Governance/janus-governance-core/blob/janus-core-lite-v0.2.0/core/lite/JANUS_CORE_LITE_v0.2.md">Janus Core Lite v0.2 Stable</a>.</p>
+        <p>The SDK is illustrative and makes no claim of Core Lite conformity. Its legacy output labels (<code>E+</code> and <code>E-</code>) summarize observed and missing expectations in the demo. Core §5 defines evidence, including the conditions for verified omission. Entries labeled <code>OMISSION_DETECTED</code> use a simplified format that lacks fields required by <a href="https://github.com/Janus-Governance/janus-governance-core/blob/janus-core-lite-v0.2.0/core/lite/JANUS_CORE_LITE_v0.2.md#6-omission-detection">Core §6</a> for a canonical omission event.</p>
         <h3>Quick Start</h3>
-        <p>Run from the root of a fresh checkout. The quickstart uses a disposable demo log. Its output summarizes the example's expectations.</p>
+        <p>Run from the root of a fresh checkout to reproduce the sample output. The demo writes <code>runtimes/python-sdk/janus/janus_events.jsonl</code> and keeps it between runs. Running the demo again in the same checkout appends events to that history and can change the output.</p>
         <ol style="text-align:left; max-width:500px; margin:0 auto 1.5em;">
           <li>Run the quickstart demo:
             <pre><code>python3 runtimes/python-sdk/quickstart.py</code></pre>

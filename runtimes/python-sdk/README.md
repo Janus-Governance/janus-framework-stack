@@ -3,13 +3,13 @@
 Minimal append-only event logger for Janus governance demos.
 No external dependencies.
 
-[Janus Core Lite v0.2 Stable](https://github.com/Janus-Governance/janus-governance-core/blob/janus-core-lite-v0.2.0/core/lite/JANUS_CORE_LITE_v0.2.md) is the normative reference for Framework guidance. The SDK is illustrative. Its legacy output labels (`E+` and `E-`) summarize observed and missing expectations in the demo.
+[Janus Core Lite v0.2 Stable](https://github.com/Janus-Governance/janus-governance-core/blob/janus-core-lite-v0.2.0/core/lite/JANUS_CORE_LITE_v0.2.md) is the normative reference for Framework guidance. The SDK is illustrative and makes no claim of Core Lite conformity. Its legacy output labels (`E+` and `E-`) summarize observed and missing expectations in the demo. Core §5 defines evidence, including the conditions for verified omission. Entries labeled `OMISSION_DETECTED` use a simplified format that lacks fields required by [Core §6](https://github.com/Janus-Governance/janus-governance-core/blob/janus-core-lite-v0.2.0/core/lite/JANUS_CORE_LITE_v0.2.md#6-omission-detection) for a canonical omission event.
 
 ---
 
 ## Quick Start
 
-Run from the root of a fresh checkout. The quickstart uses a disposable demo log. Its output summarizes the example's expectations.
+Run from the root of a fresh checkout to reproduce the sample output. The demo writes `runtimes/python-sdk/janus/janus_events.jsonl` and keeps it between runs. Running the demo again in the same checkout appends events to that history and can change the output.
 
 **Step 1 — Run the quickstart demo:**
 

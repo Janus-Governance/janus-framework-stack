@@ -138,7 +138,7 @@
     <main class="container">
       <a class="back" href="/docs/">Back to docs</a>
       <h1>Framework Glossary (Non-Normative)</h1>
-      <p>This glossary is a non-normative interpretive aid. <a href="https://github.com/Janus-Governance/janus-governance-core/blob/janus-core-lite-v0.2.0/core/lite/JANUS_CORE_LITE_v0.2.md">Janus Core Lite v0.2 Stable</a> is the primary normative authority. It governs how this glossary is interpreted.</p>
+      <p>This glossary is a non-normative interpretive aid. <a href="https://github.com/Janus-Governance/janus-governance-core/blob/janus-core-lite-v0.2.0/core/lite/JANUS_CORE_LITE_v0.2.md">Janus Core Lite v0.2 Stable</a> is the primary normative authority. If this glossary conflicts with Core, Core prevails. Maintainers record the divergence and preserve the glossary's revision history under Core §2.</p>
 <p>Semantic stability guidance: when a term in this glossary is changed, dependent Framework text should be reviewed and updated accordingly.</p>
 <h2>Conventions</h2>
 <ul><li>Capitalized tokens (e.g., <code>AUDIT_LOG</code>, <code>OMISSION_DETECTED</code>) denote canonical identifiers.</li><li>RFC 2119 keywords reproduced here describe requirements sourced from the Core; this glossary creates no independent requirement.</li></ul>
@@ -147,11 +147,8 @@
 <p>A component that maps between Janus runtime interfaces and an external storage or transport surface.</p>
 <p>Adapters do not define Core semantics; they implement a mapping.</p>
 <h3><code>AUDIT_LOG</code></h3>
-<p>An append-only log that records audit-relevant events, evaluations, and attestations needed to support review.</p>
-<p><code>AUDIT_LOG</code> entries MAY reference records from <code>MANAGEMENT_LOG</code> and <code>SCHEMA_LOG</code> when relevant, and MAY also represent governance events that do not originate in those logs (e.g., <code>OMISSION_DETECTED</code>).</p>
-<p>An <code>AUDIT_LOG</code> entry MAY record:</p>
-<ul><li>gate outcomes and their explanations (<code>gates</code>)</li><li>risk classifications (e.g., R2) and escalation/handling outcomes</li><li>explicit human accountability events (<code>HUMAN_DECISION</code>)</li><li>omission findings (<code>OMISSION_DETECTED</code>) and their supporting omission evidence (E−)</li></ul>
-<p><code>AUDIT_LOG</code> entries SHOULD preserve linkability to the originating expectations, scopes, and referenced artifacts.</p>
+<p>The logical append-only log for the canonical governance events <code>HUMAN_DECISION</code> and <code>OMISSION_DETECTED</code> defined in Core §3.</p>
+<p>Accountability material and audit findings appear in permitted event content, through references, or in derived views. Standalone profile records, including standalone gate outcomes, risk classifications, evaluations, and attestations, stay outside the logical log. They may share physical storage with its events when the logical boundary is preserved.</p>
 <h3>contractRef</h3>
 <p>A stable reference to an external rule source that is outside the Janus repository (e.g., policy text, contract clause, regulation section, internal procedure).</p>
 <p><code>contractRef</code> is a reference mechanism only. It does not import external text into Core semantics.</p>
