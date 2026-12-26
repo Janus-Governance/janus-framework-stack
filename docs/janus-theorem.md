@@ -13,7 +13,7 @@ E− = evidence derived from a verified absence that meets all conditions in Cor
 
 ## 2. Core Rule
 
-Core Lite v0.2 states that a claim is supported if E+ recorded evidence exists OR E− verified omission exists. E− exists only when every condition in Core §5 is met; `OMISSION_DETECTED` records an instance of E− meeting those conditions.
+[Core Lite v0.2 Stable §7](https://github.com/Janus-Governance/janus-governance-core/blob/janus-core-lite-v0.2.0/core/lite/JANUS_CORE_LITE_v0.2.md#7-truth-condition) requires relevant, referenceable E+ or E− for the claim being supported. When support relies on E−, the claim stays within the verified omission's scope and cutoff. The applicable policy or profile determines whether that support is sufficient for the conclusion. Core §6 defines `OMISSION_DETECTED` as the event that records an instance of E− meeting the conditions in Core §5.
 
 Interpretation, escalation, and accountability MAY require human judgment. Governance evaluation flows may produce `OMISSION_DETECTED`; they do not originate `HUMAN_DECISION`.
 
@@ -41,4 +41,4 @@ Dataset accounting only: 464 + 536 = 1000.
 
 ## 6. Principle
 
-This illustrative model adds no completeness definition to the Core. The Core rules quoted above remain controlling.
+This illustrative model adds no completeness definition to the Core. Core Lite v0.2 Stable governs how E+ and E− support claims.
