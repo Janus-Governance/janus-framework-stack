@@ -1,6 +1,8 @@
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
+
+from .human_decisions import AdmissionError, HumanDecisionWriter
 
 _EVENTS_FILE = os.path.join(os.path.dirname(__file__), "janus_events.jsonl")
 _EXPECTED_EVENTS = []
@@ -66,17 +68,12 @@ def evaluate():
                 f.write(json.dumps(omission_event) + "\n")
 
 
-def human_decision(decision, rationale):
-    """Write a HUMAN_DECISION governance event to janus_events.jsonl."""
-    event = {
-        "type": "governance",
-        "name": "HUMAN_DECISION",
-        "decision": decision,
-        "rationale": rationale,
-        "ts": datetime.utcnow().isoformat() + "Z"
-    }
-    with open(_EVENTS_FILE, "a", encoding="utf-8") as f:
-        f.write(json.dumps(event) + "\n")
+def human_decision(act_ref, target_ref, *, writer=None):
+    """Incorporate a prior act through a configured Audit Writer."""
+    if type(writer) is not HumanDecisionWriter:
+        raise AdmissionError("WRITER_REQUIRED")
+    recorded_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return writer.admit(act_ref, target_ref, recorded_at=recorded_at)
 
 
 def report():

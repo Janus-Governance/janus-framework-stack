@@ -138,19 +138,66 @@
     <main class="container">
       <a class="back" href="/docs/">Back to docs</a>
       <h1>Janus Demo — 60 Second Walkthrough</h1>
-      <h2>1. What this illustrates</h2>
-<p>This demo illustrates:</p>
-<ul><li>governance evaluation</li><li>omission detection</li><li>human authority registration</li><li>audit writing</li><li>deterministic rebuild</li></ul>
-<p>It does not establish conformity with Janus Core Lite v0.2. The demo is an illustrative technical artifact and does not redefine the Core.</p>
-<h2>2. Run</h2>
-<p>node runtimes/demo-node/demo.js</p>
-<h2>3. Expected output</h2>
-<p>FLOW A — omission case { "requiredEvent": "HUMAN_DECISION", "proposedChanges": 1, "humanDecisionPresent": false, "auditEventsWritten": [ "OMISSION_DETECTED" ] }</p>
-<p>REBUILD STATE { "proposedChanges": 1, "humanDecisionPresent": false, "omissionsDetected": 1, "auditEvents": 1 }</p>
-<p>FLOW B — approved case { "requiredEvent": "HUMAN_DECISION", "proposedChanges": 1, "humanDecisionPresent": true, "auditEventsWritten": [ "HUMAN_DECISION_REGISTERED" ] }</p>
-<p>FLOW C — rebuild { "proposedChanges": 1, "humanDecisionPresent": true, "omissionsDetected": 0, "auditEvents": 1 }</p>
-<h2>4. Interpretation</h2>
-<ul><li>Janus does not only log activity</li><li>it evaluates governance conditions</li><li>records omission as structured evidence</li><li>preserves human authority</li><li>rebuilds state from logs</li></ul>
+      <h2>Purpose</h2>
+      <p>This Node demo uses fictitious actors, prior acts and proposals. It does not establish conformity with Janus Core Lite v0.2 or readiness for production.</p>
+      <p>The illustrative <code>OMISSION_DETECTED</code> row lacks fields required by Core §6 for a canonical omission event. The decision view trusts the private audit file, displays recorded decisions in order, and derives no current verdict.</p>
+      <h2>Run from the repository root</h2>
+      <pre><code>node runtimes/demo-node/demo.js</code></pre>
+      <ul>
+        <li>Flow A records a missing-decision illustration in a separate file.</li>
+        <li>Flow B appends a prior act for proposal A.</li>
+        <li>Flow C displays the recorded decision for that proposal.</li>
+        <li>Flow D rejects reuse of the same act for proposal B, although B is also in scope.</li>
+      </ul>
+      <h2>Expected output</h2>
+      <pre id="demo-output"><code>FLOW A — omission case
+{
+  "proposedChanges": 1,
+  "humanDecisionPresent": false,
+  "decisions": [],
+  "omissionsDetected": 1,
+  "auditEvents": 1
+}
+FLOW B — approved case
+{
+  "event_type": "HUMAN_DECISION",
+  "event_id": "decision-01",
+  "actor_ref": "authority-docs",
+  "scope_ref": "scope-docs",
+  "object_refs": [
+    "MANAGEMENT_LOG:proposal-a"
+  ],
+  "occurred_at": "2026-03-06T00:01:00Z",
+  "recorded_at": "2026-03-06T00:02:00Z",
+  "evidence_refs": [
+    "prior-act:act-01"
+  ],
+  "decision": "APPROVE"
+}
+FLOW C — rebuild
+{
+  "proposedChanges": 1,
+  "humanDecisionPresent": true,
+  "decisions": [
+    {
+      "event_id": "decision-01",
+      "decision": "APPROVE"
+    }
+  ],
+  "omissionsDetected": 0,
+  "auditEvents": 0
+}
+FLOW D — reject the same act for another proposal
+{
+  "target": "MANAGEMENT_LOG:proposal-b",
+  "result": "ACT_TARGET_MISMATCH"
+}
+</code></pre>
+      <h2>Public Node suite</h2>
+      <p>The six scenarios cover approval, omission, rejection after a recorded omission, wrong-target admission and per-proposal omission counts, repeated observations, and deterministic reconstruction. The command writes its report to <code>demos/node/outputs/janus-validation-suite.json</code>.</p>
+      <p>Case 04 replaces the <a href="https://github.com/Janus-Governance/janus-framework-stack/blob/92f6a828c64d8616598ece354e5f27e26a9e39ef/demos/node/src/run-suite.js">v0.2.0 schema-drift scenario</a>. The transition from a schema without a <code>decision</code> field to one that adds it is outside the current suite.</p>
+      <pre><code>node demos/node/src/run-suite.js</code></pre>
+      <p>Use <code>node demos/node/src/run-suite.js --stdout</code> to print the same report to standard output.</p>
     </main>
   </body>
 </html>

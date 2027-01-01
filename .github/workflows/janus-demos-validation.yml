@@ -58,3 +58,11 @@ jobs:
           if [ "$fail" -ne 0 ]; then
             exit 1
           fi
+
+      - name: Validate the Node demo and its documentation
+        shell: bash
+        run: |
+          node demos/node/src/run-suite.js --stdout > "$RUNNER_TEMP/janus-validation-suite.json"
+          diff -u demos/node/outputs/janus-validation-suite.json "$RUNNER_TEMP/janus-validation-suite.json"
+          node runtimes/demo-node/demo.js > "$RUNNER_TEMP/janus-demo.stdout"
+          python3 -I -B demos/node/src/verify-docs.py . "$RUNNER_TEMP/janus-demo.stdout"

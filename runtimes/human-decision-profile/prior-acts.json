@@ -1,0 +1,12 @@
+[
+  {
+    "act_ref": "act-01",
+    "event_id": "decision-01",
+    "actor_ref": "authority-docs",
+    "scope_ref": "scope-docs",
+    "object_refs": ["MANAGEMENT_LOG:proposal-a"],
+    "occurred_at": "2026-03-06T00:01:00Z",
+    "action": "APPROVE_DOCUMENT",
+    "decision": "APPROVE"
+  }
+]

@@ -1,0 +1,26 @@
+{
+  "profile_ref": "janus-document-decision-candidate",
+  "version": "1",
+  "policy": {
+    "policy_ref": "document-approval",
+    "version": "1",
+    "proposal_type": "DOCUMENT_PROPOSAL",
+    "action": "APPROVE_DOCUMENT"
+  },
+  "writers": ["writer-demo"],
+  "authorities": [
+    {"actor_ref": "authority-docs", "subject_ref": "person-fixture-01", "capacity": "DOCUMENT_APPROVER"}
+  ],
+  "scopes": [
+    {"scope_ref": "scope-docs", "object_refs": ["MANAGEMENT_LOG:proposal-a", "MANAGEMENT_LOG:proposal-b"]}
+  ],
+  "grants": [
+    {
+      "subject_ref": "person-fixture-01",
+      "capacity": "DOCUMENT_APPROVER",
+      "scope_ref": "scope-docs",
+      "action": "APPROVE_DOCUMENT",
+      "object_refs": ["MANAGEMENT_LOG:proposal-a", "MANAGEMENT_LOG:proposal-b"]
+    }
+  ]
+}

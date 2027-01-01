@@ -1,490 +1,182 @@
-const fs = require("fs");
-const os = require("os");
-const path = require("path");
-const crypto = require("crypto");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
 
-const { appendManagementEvent } = require("../../../runtimes/demo-node/src/appendManagementEvent");
+const { writeAuditEvents } = require("../../../runtimes/demo-node/src/auditWriter");
+const {
+  createFixture,
+  createFixtureWriter,
+  otherTargetRef,
+  recordedAt,
+  targetRef,
+} = require("../../../runtimes/demo-node/src/demoFixture");
 const { evaluateGovernance } = require("../../../runtimes/demo-node/src/evaluateGovernance");
-const { resetAuditLog, writeAuditEvents } = require("../../../runtimes/demo-node/src/auditWriter");
+const { AdmissionError } = require("../../../runtimes/demo-node/src/humanDecisionWriter");
 const { rebuildState } = require("../../../runtimes/demo-node/src/rebuildState");
+const priorActs = require("../../../runtimes/human-decision-profile/prior-acts.json");
 
-const SUITE_NAME = "Janus Validation Suite (Core Lite)";
-const SUITE_EVALUATED_AT = "2026-03-13T00:00:00.000Z";
-const BASE_TS = new Date("2026-03-13T00:00:00.000Z");
+const approved = { event_id: "decision-01", decision: "APPROVE" };
+const rejected = { event_id: "decision-reject", decision: "REJECT" };
+const rejectAct = {
+  ...priorActs[0],
+  act_ref: "act-reject",
+  event_id: rejected.event_id,
+  decision: rejected.decision,
+};
 
-function tsPlusSeconds(seconds) {
-  return new Date(BASE_TS.getTime() + seconds * 1000).toISOString();
+function observeOmission(inputs) {
+  const evaluation = evaluateGovernance(inputs);
+  return writeAuditEvents(inputs.auditLogPath, evaluation.auditEventsToWrite);
 }
 
-function writeJson(filePath, value) {
-  fs.writeFileSync(filePath, JSON.stringify(value, null, 2) + "\n", "utf8");
+function case01Approval(inputs) {
+  const writer = createFixtureWriter(inputs);
+  const event = writer.admit("act-01", targetRef, { recordedAt });
+  assert.equal(event.event_type, "HUMAN_DECISION");
+  assert.deepEqual(event.object_refs, [targetRef]);
+  const state = rebuildState(inputs);
+  assert.deepEqual(state.decisions, [approved]);
+  assert.deepEqual(observeOmission(inputs), []);
+  return state;
 }
 
-function readJsonArray(filePath) {
-  const parsed = JSON.parse(fs.readFileSync(filePath, "utf8"));
-  if (!Array.isArray(parsed)) {
-    throw new Error(`Expected JSON array in ${filePath}`);
-  }
-  return parsed;
+function case02Omission(inputs) {
+  const [omission] = observeOmission(inputs);
+  assert.equal(omission.type, "OMISSION_DETECTED");
+  const state = rebuildState(inputs);
+  assert.deepEqual(state.decisions, []);
+  assert.equal(state.omissionsDetected, 1);
+  assert.equal(fs.readFileSync(inputs.decisionsPath, "utf8"), "");
+  return state;
 }
 
-function ensureDir(dirPath) {
-  fs.mkdirSync(dirPath, { recursive: true });
+function case03DecisionAfterOmission(inputs) {
+  observeOmission(inputs);
+  const omissionBefore = fs.readFileSync(inputs.auditLogPath);
+  const writer = createFixtureWriter(inputs, { priorActs: [rejectAct] });
+  writer.admit("act-reject", targetRef, { recordedAt });
+  const state = rebuildState(inputs);
+  assert.deepEqual(state.decisions, [rejected]);
+  assert.equal(state.humanDecisionPresent, true);
+  assert.equal(state.omissionsDetected, 1);
+  assert.deepEqual(fs.readFileSync(inputs.auditLogPath), omissionBefore);
+  return state;
 }
 
-function makeTempLogsDir(label) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `janus-suite-${label}-`));
-  const logsDir = path.join(dir, "logs");
-  ensureDir(logsDir);
+function rejectWithoutAppend(inputs, call, code) {
+  const before = fs.readFileSync(inputs.decisionsPath);
+  assert.throws(call, (error) => error instanceof AdmissionError && error.code === code);
+  assert.deepEqual(fs.readFileSync(inputs.decisionsPath), before);
+}
 
+function case04SameActForAnotherProposal(inputs) {
+  const writer = createFixtureWriter(inputs);
+  const other = { ...inputs, targetRef: otherTargetRef };
+  assert.equal(rebuildState(other).proposedChanges, 1);
+
+  const [omissionA] = observeOmission(inputs);
+  assert.equal(omissionA.payload.target_ref, targetRef);
+  assert.equal(rebuildState(inputs).omissionsDetected, 1);
+  assert.equal(rebuildState(other).omissionsDetected, 0);
+  const [omissionB] = observeOmission(other);
+  assert.equal(omissionB.payload.target_ref, otherTargetRef);
+  assert.notEqual(omissionA.id, omissionB.id);
+
+  writeAuditEvents(inputs.auditLogPath, [{
+    ...omissionA,
+    id: "legacy-omission",
+    payload: { missing_event: "HUMAN_DECISION" },
+  }]);
+  const stateA = rebuildState(inputs);
+  const stateB = rebuildState(other);
+  assert.equal(stateA.omissionsDetected, 1);
+  assert.equal(stateB.omissionsDetected, 1);
+  assert.equal(stateA.auditEvents, 3);
+  assert.equal(stateB.auditEvents, 3);
+
+  rejectWithoutAppend(inputs, () => writer.admit("act-01", otherTargetRef, { recordedAt }), "ACT_TARGET_MISMATCH");
+  writer.admit("act-01", targetRef, { recordedAt });
+  rejectWithoutAppend(inputs, () => writer.admit("act-01", otherTargetRef, { recordedAt }), "ACT_TARGET_MISMATCH");
+  assert.deepEqual(rebuildState(other).decisions, []);
   return {
-    dir,
-    logsDir,
-    managementLogPath: path.join(logsDir, "MANAGEMENT_LOG.json"),
-    schemaLogPath: path.join(logsDir, "SCHEMA_LOG.json"),
-    auditLogPath: path.join(logsDir, "AUDIT_LOG.json"),
+    proposal: otherTargetRef,
+    result: "ACT_TARGET_MISMATCH",
+    unchanged_on_rejection: true,
+    omissions_for_proposal_a: stateA.omissionsDetected,
+    omissions_for_proposal_b: stateB.omissionsDetected,
+    shared_audit_rows: stateB.auditEvents,
   };
 }
 
-function resetLogs({ managementLogPath, schemaLogPath, auditLogPath }, schemaFields) {
-  writeJson(managementLogPath, []);
-  resetAuditLog(auditLogPath);
-  writeJson(schemaLogPath, [
-    {
-      id: "schema-001",
-      ts: tsPlusSeconds(0),
-      entity: "change_request",
-      version: 1,
-      fields: schemaFields,
-    },
-  ]);
-}
-
-function overwriteSchema({ schemaLogPath }, entries) {
-  writeJson(schemaLogPath, entries);
-}
-
-function summarizeAudit(auditEvents) {
-  const omissionEvents = auditEvents.filter((e) => e && e.type === "OMISSION_DETECTED");
-  const decisionEvents = auditEvents.filter((e) => e && e.type === "HUMAN_DECISION_REGISTERED");
-
-  const positiveEvidencePresent = auditEvents.some((e) => e && e.evidence === "E+");
-  const negativeEvidencePresent = auditEvents.some((e) => e && e.evidence === "E-");
-  const omissionDetected = omissionEvents.length > 0;
-  const humanDecisionRegistered = decisionEvents.length > 0;
-
-  let auditDecision = "unknown";
-  if (omissionDetected && humanDecisionRegistered) {
-    auditDecision = "accepted-with-human-exception";
-  } else if (omissionDetected) {
-    auditDecision = "fail-equivalent";
-  } else if (humanDecisionRegistered) {
-    auditDecision = "pass-equivalent";
-  }
-
-  return {
-    positive_evidence_present: positiveEvidencePresent,
-    negative_evidence_present: negativeEvidencePresent,
-    omission_detected: omissionDetected,
-    human_decision_registered: humanDecisionRegistered,
-    audit_decision: auditDecision,
-    audit_event_types: auditEvents.map((e) => e && e.type).filter(Boolean),
-  };
-}
-
-function validateInvariants(expected, observed) {
-  const failures = [];
-
-  for (const [key, expectedValue] of Object.entries(expected)) {
-    if (key === "notes_includes") {
-      const notes = String(observed.notes || "");
-      const needle = String(expectedValue);
-      if (!notes.toLowerCase().includes(needle.toLowerCase())) {
-        failures.push(`${key}: expected notes to include '${needle}'`);
-      }
-      continue;
-    }
-
-    if (observed[key] !== expectedValue) {
-      failures.push(`${key}: expected ${JSON.stringify(expectedValue)} got ${JSON.stringify(observed[key])}`);
-    }
-  }
-
-  return {
-    pass: failures.length === 0,
-    failures,
-  };
-}
-
-function runCase01HappyPath() {
-  const paths = makeTempLogsDir("case01");
-  resetLogs(paths, ["change", "actor", "decision"]);
-
-  appendManagementEvent(paths.managementLogPath, {
-    id: "mgmt-001",
-    ts: tsPlusSeconds(0),
-    type: "CHANGE_PROPOSED",
-    actor: "AI_ARCHITECT",
-    payload: { change: "add field email" },
-  });
-
-  appendManagementEvent(paths.managementLogPath, {
-    id: "mgmt-002",
-    ts: tsPlusSeconds(60),
-    type: "HUMAN_DECISION",
-    actor: "HUMAN_HEAD",
-    payload: { decision: "approve" },
-  });
-
-  const evaluation = evaluateGovernance({
-    managementLogPath: paths.managementLogPath,
-    schemaLogPath: paths.schemaLogPath,
-    auditLogPath: paths.auditLogPath,
-    nowIso: tsPlusSeconds(120),
-  });
-
-  writeAuditEvents(paths.auditLogPath, evaluation.auditEventsToWrite);
-
-  const audit = readJsonArray(paths.auditLogPath);
-  const observed = summarizeAudit(audit);
-  observed.human_decision_present = true;
-
-  return observed;
-}
-
-function runCase02Omission() {
-  const paths = makeTempLogsDir("case02");
-  resetLogs(paths, ["change", "actor", "decision"]);
-
-  appendManagementEvent(paths.managementLogPath, {
-    id: "mgmt-001",
-    ts: tsPlusSeconds(0),
-    type: "CHANGE_PROPOSED",
-    actor: "AI_ARCHITECT",
-    payload: { change: "add field email" },
-  });
-
-  const evaluation = evaluateGovernance({
-    managementLogPath: paths.managementLogPath,
-    schemaLogPath: paths.schemaLogPath,
-    auditLogPath: paths.auditLogPath,
-    nowIso: tsPlusSeconds(120),
-  });
-
-  writeAuditEvents(paths.auditLogPath, evaluation.auditEventsToWrite);
-
-  const audit = readJsonArray(paths.auditLogPath);
-  const observed = summarizeAudit(audit);
-  observed.human_decision_present = false;
-
-  return observed;
-}
-
-function runCase03HumanDecision() {
-  const paths = makeTempLogsDir("case03");
-  resetLogs(paths, ["change", "actor", "decision"]);
-
-  appendManagementEvent(paths.managementLogPath, {
-    id: "mgmt-001",
-    ts: tsPlusSeconds(0),
-    type: "CHANGE_PROPOSED",
-    actor: "AI_ARCHITECT",
-    payload: { change: "add field email" },
-  });
-
-  const evalOmission = evaluateGovernance({
-    managementLogPath: paths.managementLogPath,
-    schemaLogPath: paths.schemaLogPath,
-    auditLogPath: paths.auditLogPath,
-    nowIso: tsPlusSeconds(120),
-  });
-  writeAuditEvents(paths.auditLogPath, evalOmission.auditEventsToWrite);
-
-  appendManagementEvent(paths.managementLogPath, {
-    id: "mgmt-002",
-    ts: tsPlusSeconds(180),
-    type: "HUMAN_DECISION",
-    actor: "HUMAN_HEAD",
-    payload: { decision: "approve-with-exception" },
-  });
-
-  const evalHuman = evaluateGovernance({
-    managementLogPath: paths.managementLogPath,
-    schemaLogPath: paths.schemaLogPath,
-    auditLogPath: paths.auditLogPath,
-    nowIso: tsPlusSeconds(240),
-  });
-  writeAuditEvents(paths.auditLogPath, evalHuman.auditEventsToWrite);
-
-  const audit = readJsonArray(paths.auditLogPath);
-  const observed = summarizeAudit(audit);
-  observed.human_decision_present = true;
-  observed.omission_truth_preserved = observed.omission_detected && observed.human_decision_registered;
-
-  return observed;
-}
-
-function runCase04SchemaDrift() {
-  const paths = makeTempLogsDir("case04");
-  resetLogs(paths, ["change", "actor"]);
-
-  appendManagementEvent(paths.managementLogPath, {
-    id: "mgmt-001",
-    ts: tsPlusSeconds(0),
-    type: "CHANGE_PROPOSED",
-    actor: "AI_ARCHITECT",
-    payload: { change: "add field email" },
-  });
-
-  const evalOmission = evaluateGovernance({
-    managementLogPath: paths.managementLogPath,
-    schemaLogPath: paths.schemaLogPath,
-    auditLogPath: paths.auditLogPath,
-    nowIso: tsPlusSeconds(120),
-  });
-  writeAuditEvents(paths.auditLogPath, evalOmission.auditEventsToWrite);
-
-  overwriteSchema(paths, [
-    {
-      id: "schema-002",
-      ts: tsPlusSeconds(180),
-      entity: "change_request",
-      version: 2,
-      fields: ["change", "actor", "decision"],
-    },
-  ]);
-
-  appendManagementEvent(paths.managementLogPath, {
-    id: "mgmt-002",
-    ts: tsPlusSeconds(200),
-    type: "HUMAN_DECISION",
-    actor: "HUMAN_HEAD",
-    payload: { decision: "approve" },
-  });
-
-  const evalHuman = evaluateGovernance({
-    managementLogPath: paths.managementLogPath,
-    schemaLogPath: paths.schemaLogPath,
-    auditLogPath: paths.auditLogPath,
-    nowIso: tsPlusSeconds(240),
-  });
-  writeAuditEvents(paths.auditLogPath, evalHuman.auditEventsToWrite);
-
-  const audit = readJsonArray(paths.auditLogPath);
-  const observed = summarizeAudit(audit);
-  observed.human_decision_present = true;
-  observed.notes = "schema drift: schema updated from v1 (no decision) to v2 (adds decision)";
-
-  return observed;
-}
-
-function runCase05Stress() {
-  const paths = makeTempLogsDir("case05");
-
-  const deploymentsChecked = 1000;
-  const deploymentsMissingEvidenceExpected = 50;
-
+function case05Stress(inputs) {
+  const evaluations = 1000;
+  const writer = createFixtureWriter(inputs);
   let missing = 0;
-
-  for (let i = 1; i <= deploymentsChecked; i += 1) {
-    resetLogs(paths, ["change", "actor", "decision"]);
-
-    appendManagementEvent(paths.managementLogPath, {
-      id: "mgmt-001",
-      ts: tsPlusSeconds(i),
-      type: "CHANGE_PROPOSED",
-      actor: "AI_ARCHITECT",
-      payload: { change: `deployment-${String(i).padStart(4, "0")}` },
-    });
-
-    const shouldOmit = i <= deploymentsMissingEvidenceExpected;
-    if (!shouldOmit) {
-      appendManagementEvent(paths.managementLogPath, {
-        id: "mgmt-002",
-        ts: tsPlusSeconds(i + 1),
-        type: "HUMAN_DECISION",
-        actor: "HUMAN_HEAD",
-        payload: { decision: "approve" },
-      });
-    }
-
-    const evaluation = evaluateGovernance({
-      managementLogPath: paths.managementLogPath,
-      schemaLogPath: paths.schemaLogPath,
-      auditLogPath: paths.auditLogPath,
-      nowIso: tsPlusSeconds(i + 2),
-    });
-
-    if (evaluation.auditEventsToWrite.some((e) => e && e.type === "OMISSION_DETECTED")) {
-      missing += 1;
-    }
+  for (let index = 0; index < evaluations; index += 1) {
+    if (index === 50) writer.admit("act-01", targetRef, { recordedAt });
+    if (evaluateGovernance(inputs).auditEventsToWrite.length === 1) missing += 1;
   }
-
-  const fingerprint = crypto
-    .createHash("sha256")
-    .update(`${deploymentsChecked}:${missing}`)
-    .digest("hex");
-
-  return {
-    deployments_checked: deploymentsChecked,
-    deployments_missing_evidence: missing,
-    deterministic_result: true,
-    result_fingerprint: fingerprint,
-  };
+  assert.equal(missing, 50);
+  assert.deepEqual(rebuildState(inputs).decisions, [approved]);
+  return { scripted_evaluations: evaluations, missing_decision_observations: missing };
 }
 
-function runCase06DeterministicRebuild() {
-  const paths = makeTempLogsDir("case06");
-  resetLogs(paths, ["change", "actor", "decision"]);
-
-  appendManagementEvent(paths.managementLogPath, {
-    id: "mgmt-001",
-    ts: tsPlusSeconds(0),
-    type: "CHANGE_PROPOSED",
-    actor: "AI_ARCHITECT",
-    payload: { change: "add field email" },
-  });
-
-  const evalOmission = evaluateGovernance({
-    managementLogPath: paths.managementLogPath,
-    schemaLogPath: paths.schemaLogPath,
-    auditLogPath: paths.auditLogPath,
-    nowIso: tsPlusSeconds(120),
-  });
-  writeAuditEvents(paths.auditLogPath, evalOmission.auditEventsToWrite);
-
-  appendManagementEvent(paths.managementLogPath, {
-    id: "mgmt-002",
-    ts: tsPlusSeconds(180),
-    type: "HUMAN_DECISION",
-    actor: "HUMAN_HEAD",
-    payload: { decision: "approve" },
-  });
-
-  const evalHuman = evaluateGovernance({
-    managementLogPath: paths.managementLogPath,
-    schemaLogPath: paths.schemaLogPath,
-    auditLogPath: paths.auditLogPath,
-    nowIso: tsPlusSeconds(240),
-  });
-  writeAuditEvents(paths.auditLogPath, evalHuman.auditEventsToWrite);
-
-  const state1 = rebuildState({
-    managementLogPath: paths.managementLogPath,
-    auditLogPath: paths.auditLogPath,
-  });
-  const state2 = rebuildState({
-    managementLogPath: paths.managementLogPath,
-    auditLogPath: paths.auditLogPath,
-  });
-
-  const state1Json = JSON.stringify(state1);
-  const state2Json = JSON.stringify(state2);
-
-  return {
-    replay_count: 2,
-    outputs_identical: state1Json === state2Json,
-    deterministic_rebuild: state1Json === state2Json,
-  };
+function case06DeterministicRebuild(inputs) {
+  const writer = createFixtureWriter(inputs, { priorActs: [...priorActs, rejectAct] });
+  writer.admit("act-01", targetRef, { recordedAt });
+  writer.admit("act-reject", targetRef, { recordedAt });
+  rejectWithoutAppend(inputs, () => writer.admit("act-01", targetRef, { recordedAt }), "REPLAY");
+  const before = fs.readFileSync(inputs.decisionsPath);
+  const state = rebuildState(inputs);
+  assert.deepEqual(state.decisions, [approved, rejected]);
+  assert.deepEqual(rebuildState(inputs), state);
+  assert.deepEqual(fs.readFileSync(inputs.decisionsPath), before);
+  return { decisions: state.decisions, replay_count: 2, outputs_identical: true };
 }
 
 function runSuite() {
   const cases = [
-    {
-      case_id: "case-01-happy-path",
-      expected_invariants: {
-        positive_evidence_present: true,
-        omission_detected: false,
-        audit_decision: "pass-equivalent",
-      },
-      run: runCase01HappyPath,
-    },
-    {
-      case_id: "case-02-omission",
-      expected_invariants: {
-        negative_evidence_present: true,
-        omission_detected: true,
-        audit_decision: "fail-equivalent",
-      },
-      run: runCase02Omission,
-    },
-    {
-      case_id: "case-03-human-decision",
-      expected_invariants: {
-        omission_detected: true,
-        human_decision_present: true,
-        omission_truth_preserved: true,
-        audit_decision: "accepted-with-human-exception",
-      },
-      run: runCase03HumanDecision,
-    },
-    {
-      case_id: "case-04-schema-drift",
-      expected_invariants: {
-        positive_evidence_present: true,
-        negative_evidence_present: true,
-        omission_detected: true,
-        notes_includes: "schema drift",
-      },
-      run: runCase04SchemaDrift,
-    },
-    {
-      case_id: "case-05-stress",
-      expected_invariants: {
-        deployments_checked: 1000,
-        deployments_missing_evidence: 50,
-        deterministic_result: true,
-      },
-      run: runCase05Stress,
-    },
-    {
-      case_id: "case-06-deterministic-rebuild",
-      expected_invariants: {
-        replay_count: 2,
-        outputs_identical: true,
-        deterministic_rebuild: true,
-      },
-      run: runCase06DeterministicRebuild,
-    },
+    ["case-01-happy-path", case01Approval],
+    ["case-02-omission", case02Omission],
+    ["case-03-human-decision", case03DecisionAfterOmission],
+    ["case-04-other-proposal", case04SameActForAnotherProposal],
+    ["case-05-stress", case05Stress],
+    ["case-06-deterministic-rebuild", case06DeterministicRebuild],
   ];
-
-  const results = [];
-
-  for (const c of cases) {
-    const observed = c.run();
-    const check = validateInvariants(c.expected_invariants, observed);
-    results.push({
-      case_id: c.case_id,
-      expected_invariants: c.expected_invariants,
-      observed_status: {
-        ...observed,
-        failures: check.failures,
-      },
-      pass: check.pass,
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "janus-public-suite-"));
+  let results;
+  try {
+    results = cases.map(([case_id, run]) => {
+      try {
+        return { case_id, observed_status: run(createFixture(root, case_id)), pass: true };
+      } catch (error) {
+        process.stderr.write(`${case_id}: ${error.message}\n`);
+        return { case_id, observed_status: { error: error.message }, pass: false };
+      }
     });
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
   }
-
-  const passed = results.filter((r) => r.pass).length;
-  const failed = results.length - passed;
-
-  const summary = {
-    suite_name: SUITE_NAME,
-    evaluated_at: SUITE_EVALUATED_AT,
+  const passed = results.filter((result) => result.pass).length;
+  const report = JSON.stringify({
+    suite_name: "Janus Framework Node demo validation",
+    scope: "SYNTHETIC_DEMO_ONLY",
+    conformance_claim: false,
     total_cases: results.length,
     passed_cases: passed,
-    failed_cases: failed,
-    overall_status: failed === 0 ? "PASS" : "FAIL",
+    failed_cases: results.length - passed,
+    overall_status: passed === results.length ? "PASS" : "FAIL",
     cases: results,
-  };
-
-  const outputsDir = path.join(__dirname, "..", "outputs");
-  ensureDir(outputsDir);
-  const outPath = path.join(outputsDir, "janus-validation-suite.json");
-  writeJson(outPath, summary);
-
-  if (failed > 0) {
-    process.exitCode = 1;
+  }, null, 2) + "\n";
+  if (process.argv[2] === "--stdout") {
+    process.stdout.write(report);
+  } else {
+    const outputs = path.join(__dirname, "..", "outputs");
+    fs.mkdirSync(outputs, { recursive: true });
+    fs.writeFileSync(path.join(outputs, "janus-validation-suite.json"), report, "utf8");
   }
+  if (passed !== results.length) process.exitCode = 1;
 }
 
 runSuite();
