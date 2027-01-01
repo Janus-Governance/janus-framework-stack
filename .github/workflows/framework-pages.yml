@@ -22,6 +22,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+      pages: read
     outputs:
       artifact_name: ${{ steps.package.outputs.artifact_name }}
       canonical_url: ${{ steps.source.outputs.canonical_url }}
