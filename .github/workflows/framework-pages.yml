@@ -1,0 +1,151 @@
+name: Framework Pages (manual)
+
+'on':
+  workflow_dispatch:
+    inputs:
+      expected_commit:
+        description: Full SHA of the reviewed main commit
+        required: true
+        type: string
+      publish:
+        description: Publish the verified artifact to the Framework domain
+        required: false
+        default: false
+        type: boolean
+
+permissions: {}
+
+jobs:
+  build:
+    if: ${{ github.repository == 'Janus-Governance/janus-framework-stack' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      artifact_name: ${{ steps.package.outputs.artifact_name }}
+      canonical_url: ${{ steps.source.outputs.canonical_url }}
+    steps:
+      - name: Confirm the reviewed commit
+        shell: bash
+        env:
+          EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+        run: |
+          if [[ ! "$EXPECTED_COMMIT" =~ ^[0-9a-f]{40}$ || "$EXPECTED_COMMIT" != "$GITHUB_SHA" ]]; then
+            echo "::error::Enter the full SHA of the reviewed main commit."
+            exit 1
+          fi
+
+      - name: Check out the reviewed commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Verify the checkout and record the canonical destination
+        id: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          canonical_host="$(git show "$GITHUB_SHA:CNAME")"
+          if [[ ! "$canonical_host" =~ ^[a-z0-9]+([.-][a-z0-9]+)+$ ]]; then
+            echo "::error::CNAME must contain a single lowercase hostname."
+            exit 1
+          fi
+          mkdir -m 0755 -- _site
+          printf 'canonical_url=https://%s\n' "$canonical_host" >> "$GITHUB_OUTPUT"
+
+      - name: Build the Framework site with Jekyll
+        uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
+        with:
+          source: ./
+          destination: ./_site
+          build_revision: ${{ github.sha }}
+
+      - name: Verify and name the Pages artifact
+        id: package
+        shell: bash
+        run: |
+          set -euo pipefail
+          public_paths=(
+            index.html
+            docs/index.html
+            docs/sdk.html
+            docs/demo-run.html
+            protocol/evidence-first.html
+            runtimes/demo-node/demo.html
+            runtimes/python-sdk/example.py
+            demos/node/outputs/janus-validation-suite.json
+            robots.txt
+            sitemap.xml
+          )
+          for path in "${public_paths[@]}"; do
+            if [[ ! -s "_site/$path" ]]; then
+              echo "::error::Missing or empty Framework site file: $path"
+              exit 1
+            fi
+          done
+
+          unsupported_entry="$(find _site ! -type f ! -type d -print -quit)"
+          hard_link="$(find _site -type f -links +1 -print -quit)"
+          if [[ -n "$unsupported_entry" || -n "$hard_link" ]]; then
+            echo "::error::The Pages artifact must contain only directories and regular files without hard links."
+            exit 1
+          fi
+          if [[ "$(stat -c '%a' -- _site)" != 755 ]]; then
+            echo "::error::The Pages archive root must have mode 0755."
+            exit 1
+          fi
+          printf 'artifact_name=janus-framework-pages-%s-%s\n' \
+            "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the verified site
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+          name: ${{ steps.package.outputs.artifact_name }}
+          include-hidden-files: 'false'
+
+  deploy:
+    if: ${{ inputs.publish == true && github.repository == 'Janus-Governance/janus-framework-stack' && github.ref == 'refs/heads/main' && needs.build.result == 'success' }}
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Verify the Pages destination and current main
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANONICAL_URL: ${{ needs.build.outputs.canonical_url }}
+        run: |
+          set -euo pipefail
+          pages_target="$(gh api --method GET "repos/$GITHUB_REPOSITORY/pages" --jq '[.build_type, .html_url] | @tsv')"
+          IFS=$'\t' read -r build_type pages_url <<< "$pages_target"
+          if [[ "$build_type" != workflow || "${pages_url%/}" != "$CANONICAL_URL" ]]; then
+            echo "::error::The configured Pages destination must match the canonical URL declared in CNAME."
+            exit 1
+          fi
+
+          current_main="$(gh api --method GET "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          if [[ "$current_main" != "$GITHUB_SHA" ]]; then
+            echo "::error::The tip of main differs from the reviewed commit."
+            exit 1
+          fi
+
+      - name: Deploy the verified Pages artifact
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact_name }}
