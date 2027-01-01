@@ -1,4 +1,4 @@
-# Janus Python SDK (v0.1)
+# Janus Python SDK demo
 
 Minimal append-only event logger for Janus governance demos.
 No external dependencies.
@@ -45,14 +45,15 @@ Status: ⚠️ Missing expected events
 
 ---
 
-## Secondary example
+## Human decision example
 
-`example.py` demonstrates additional SDK features: `@governed`, `report()`, and `human_decision()`.
-Use a separate fresh checkout for this example.
+`example.py` incorporates a synthetic prior act using the [shared candidate profile](../human-decision-profile/README.md).
 
 ```sh
 python3 runtimes/python-sdk/example.py
 ```
+
+The application provisions a writer with the profile, prior acts, management snapshot, and a separate JSONL audit file. This candidate changes the human-decision API from the v0.1 example. The entry point is `human_decision(act_ref, target_ref, writer=writer)`. The previous two-argument decision and rationale call raises `WRITER_REQUIRED` and produces no event.
 
 ---
 

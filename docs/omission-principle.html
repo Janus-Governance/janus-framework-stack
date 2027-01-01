@@ -155,12 +155,12 @@
 <p>For governance-required activity:</p>
 <p>E+ and E− are evidence classes, not interchangeable verdict labels.</p>
 <p>A missing event supports E− only when every condition in Core §5 is met. A conforming omission record uses the Core-defined <code>OMISSION_DETECTED</code> governance event.</p>
-<h2>5. Runtime Demonstration</h2>
-<p>The Node demo illustrates a simplified omission-detection flow by emitting audit events when a governance-required event is missing. Its implementation-specific labels and counts do not establish conformity or validate the Core under scale.</p>
-<p>Use this example:</p>
+<h2>5. Historical runtime illustration</h2>
+<p>The following counts describe a historical illustrative dataset reported in the Framework v0.2.0 documentation. For the current synthetic decision example and its specific checks, see the <a href="demo-run.html">Node demo walkthrough</a>. <a href="https://github.com/Janus-Governance/janus-framework-stack/blob/92f6a828c64d8616598ece354e5f27e26a9e39ef/docs/omission-principle.md#5-runtime-demonstration">Framework v0.2.0 text</a></p>
+<p>Historical dataset</p>
 <p>1000 CHANGE_PROPOSED → 464 HUMAN_DECISION_REGISTERED → 536 OMISSION_DETECTED (E−)</p>
 <p>The arithmetic is a property of this generated example, not a normative Core equation.</p>
-<p><code>HUMAN_DECISION_REGISTERED</code> is a runtime-specific label associated with the open technical divergence R1-011. The only canonical human-authority event is <code>HUMAN_DECISION</code>.</p>
+<p><code>HUMAN_DECISION_REGISTERED</code> was a label of the earlier demo. The canonical human-authority event in Core Lite v0.2 is <code>HUMAN_DECISION</code>.</p>
 <h2>6. Principle</h2>
 <p>What did not happen, when it was required to happen, is part of system truth.</p>
     </main>

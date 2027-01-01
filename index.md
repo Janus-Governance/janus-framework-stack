@@ -36,7 +36,7 @@ Official documentation entry point.
 <p>
 	<a href="https://core.janusgovernance.org/docs/demo-run.html">60-second demo walkthrough</a>
 	·
-	<a href="https://github.com/Janus-Governance/janus-framework-stack/tree/main/runtimes/demo-node">Reference runtime (View source)</a>
+	<a href="runtimes/demo-node/demo.html">View Node demo source</a>
 </p>
 
 <pre><code>node runtimes/demo-node/demo.js</code></pre>

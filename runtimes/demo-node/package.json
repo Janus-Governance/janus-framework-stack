@@ -2,7 +2,7 @@
   "name": "janus-demo-node",
   "version": "0.1.0",
   "private": true,
-  "description": "Minimal executable demo runtime for Janus Governance Core",
+  "description": "Synthetic human decision and omission demo for Janus Framework",
   "main": "demo.js",
   "scripts": {
     "start": "node demo.js"

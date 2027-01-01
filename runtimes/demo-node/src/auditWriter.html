@@ -30,10 +30,7 @@
     <main class="container">
       <a class="back" href="/runtimes/">Back to runtimes</a>
       <h1>Runtime Source — <code>auditWriter.js</code></h1>
-      <p>Purpose: write audit events to the demo audit log and reset the log for deterministic runs.</p>
-      <p>
-        <a href="https://github.com/Janus-Governance/janus-framework-stack/blob/main/runtimes/demo-node/src/auditWriter.js">View source on GitHub (View source)</a>
-      </p>
+      <p>Writes only the illustrative omission rows to their separate file. The decision writer handles prior human acts. <a href="../../../docs/demo-run.html">Synthetic demo and its limits</a>.</p>
       <pre><code>const fs = require("fs");
 
 function readJsonArray(filePath) {
@@ -49,11 +46,14 @@ function writeJsonArray(filePath, value) {
   fs.writeFileSync(filePath, JSON.stringify(value, null, 2) + "\n", "utf8");
 }
 
-function resetAuditLog(auditLogPath) {
-  writeJsonArray(auditLogPath, []);
-}
-
 function writeAuditEvents(auditLogPath, auditEvents) {
+  // The array-based writer serves only the illustrative omission history.
+  if (!Array.isArray(auditEvents) || auditEvents.some((event) =&gt;
+    event?.type !== "OMISSION_DETECTED" || Object.hasOwn(event, "event_type")
+  )) {
+    throw new Error("ILLUSTRATIVE_OMISSIONS_ONLY");
+  }
+  if (auditEvents.length === 0) return auditEvents;
   const existing = readJsonArray(auditLogPath);
   for (const e of auditEvents) {
     existing.push(e);
@@ -63,7 +63,6 @@ function writeAuditEvents(auditLogPath, auditEvents) {
 }
 
 module.exports = {
-  resetAuditLog,
   writeAuditEvents,
 };
 </code></pre>

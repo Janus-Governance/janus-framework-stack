@@ -14,6 +14,11 @@ function writeJsonArray(filePath, value) {
 }
 
 function appendManagementEvent(managementLogPath, event) {
+  for (const type of [event?.type, event?.event_type]) {
+    if (type === "HUMAN_DECISION" || type === "HUMAN_DECISION_REGISTERED") {
+      throw new Error("DECISION_WRITER_REQUIRED");
+    }
+  }
   const events = readJsonArray(managementLogPath);
   events.push(event);
   writeJsonArray(managementLogPath, events);

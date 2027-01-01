@@ -1,4 +1,5 @@
 const fs = require("fs");
+const { readHumanDecisions } = require("./humanDecisionWriter");
 
 function readJsonArray(filePath) {
   const raw = fs.readFileSync(filePath, "utf8");
@@ -9,17 +10,30 @@ function readJsonArray(filePath) {
   return parsed;
 }
 
-function rebuildState({ managementLogPath, auditLogPath }) {
+function rebuildState({ managementLogPath, auditLogPath, decisionsPath, targetRef }) {
   const management = readJsonArray(managementLogPath);
   const audit = readJsonArray(auditLogPath);
 
-  const proposedChanges = management.filter((e) => e && e.type === "CHANGE_PROPOSED").length;
-  const humanDecisionPresent = management.some((e) => e && e.type === "HUMAN_DECISION");
-  const omissionsDetected = audit.filter((e) => e && e.type === "OMISSION_DETECTED").length;
+  const targets = management.filter((entry) =>
+    typeof entry?.record_id === "string" && "MANAGEMENT_LOG:" + entry.record_id === targetRef
+  );
+  const proposedChanges = targets.length === 1 && targets[0].record_type === "DOCUMENT_PROPOSAL" ? 1 : 0;
+  // This view reads an audit file protected by the demo's private directory.
+  const history = readHumanDecisions(decisionsPath);
+  const decisions = proposedChanges === 1
+    ? history.filter((event) => event.object_refs.includes(targetRef))
+      .map(({ event_id, decision }) => ({ event_id, decision }))
+    : [];
+  const omissionsDetected = proposedChanges === 1
+    ? audit.filter((event) =>
+      event?.type === "OMISSION_DETECTED" && event.payload?.target_ref === targetRef
+    ).length
+    : 0;
 
   return {
     proposedChanges,
-    humanDecisionPresent,
+    humanDecisionPresent: decisions.length > 0,
+    decisions,
     omissionsDetected,
     auditEvents: audit.length,
   };

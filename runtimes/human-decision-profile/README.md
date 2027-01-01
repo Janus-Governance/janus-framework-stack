@@ -1,0 +1,7 @@
+# Shared human decision profile
+
+This profile uses fictitious actors, prior acts and proposals to illustrate decisions about existing documents in `MANAGEMENT_LOG`. It does not establish conformity with Janus Core Lite v0.2 or readiness for production. The Node demo also illustrates omission with records that lack fields required by Core §6 for a canonical omission event.
+
+The application provisions the versioned policy, management snapshot, authority and scope registries, and an immutable source of prior acts. A request names an act and its exact target. The caller supplies the incorporation time. The examples use a fixed time for Node and the application clock for the Python SDK entry point. The writer checks identity and competence separately from writer permission. It records the decision and a reference to the act in the JSONL history.
+
+The audit file must already exist in a trusted private POSIX directory. Cooperating processes use a directory lock to serialize append and replay checks at the configured path. An invalid history blocks admission. Authentication, deployment permissions, and recovery from an interrupted physical write require operational controls. The local demo uses one object type and one action. See [Core Lite v0.2 §4](https://github.com/Janus-Governance/janus-governance-core/blob/6b50fdbd8a29862b4603f90948be761ac6304c17/core/lite/JANUS_CORE_LITE_v0.2.md#4-invariants).

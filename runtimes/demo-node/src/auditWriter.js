@@ -13,11 +13,14 @@ function writeJsonArray(filePath, value) {
   fs.writeFileSync(filePath, JSON.stringify(value, null, 2) + "\n", "utf8");
 }
 
-function resetAuditLog(auditLogPath) {
-  writeJsonArray(auditLogPath, []);
-}
-
 function writeAuditEvents(auditLogPath, auditEvents) {
+  // The array-based writer serves only the illustrative omission history.
+  if (!Array.isArray(auditEvents) || auditEvents.some((event) =>
+    event?.type !== "OMISSION_DETECTED" || Object.hasOwn(event, "event_type")
+  )) {
+    throw new Error("ILLUSTRATIVE_OMISSIONS_ONLY");
+  }
+  if (auditEvents.length === 0) return auditEvents;
   const existing = readJsonArray(auditLogPath);
   for (const e of auditEvents) {
     existing.push(e);
@@ -27,6 +30,5 @@ function writeAuditEvents(auditLogPath, auditEvents) {
 }
 
 module.exports = {
-  resetAuditLog,
   writeAuditEvents,
 };

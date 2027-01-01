@@ -150,12 +150,12 @@
 <p>This document uses “completeness” only as an informal description of examining recorded evidence and verified omissions within a defined evaluation. Core Lite v0.2 does not define E+ and E− as Boolean outcomes, an exhaustive partition, a union called “governance truth”, or an equation for all governance outcomes.</p>
 <h2>4. Deterministic Rebuild</h2>
 <p>Given all log records, relevant schemas, and referenced evidence artifacts, an implementation SHOULD be able to deterministically rebuild governance-relevant views and findings. This is the rebuildability rule stated by Core §4; it is not a completeness proof.</p>
-<h2>5. Runtime Illustration</h2>
-<p>The reference runtime illustrates selected behavior for its generated dataset. It does not prove semantic conformity with the Core.</p>
+<h2>5. Historical runtime illustration</h2>
+<p>The following counts describe a historical illustrative dataset reported in the Framework v0.2.0 documentation. They are separate from the <a href="demo-run.html">current synthetic decision demo</a>, and they provide no evidence of conformity with the Core. <a href="https://github.com/Janus-Governance/janus-framework-stack/blob/92f6a828c64d8616598ece354e5f27e26a9e39ef/docs/janus-theorem.md#5-runtime-illustration">Framework v0.2.0 text</a></p>
 <p>Example:</p>
 <p>1000 CHANGE_PROPOSED → 464 HUMAN_DECISION_REGISTERED → 536 OMISSION_DETECTED (E−)</p>
 <p>Dataset accounting only: 464 + 536 = 1000.</p>
-<p><code>HUMAN_DECISION_REGISTERED</code> is a runtime-specific label associated with the open technical divergence R1-011. The only canonical human-authority event is <code>HUMAN_DECISION</code>.</p>
+<p><code>HUMAN_DECISION_REGISTERED</code> was a label of the earlier demo. The canonical human-authority event in Core Lite v0.2 is <code>HUMAN_DECISION</code>.</p>
 <h2>6. Principle</h2>
 <p>This illustrative model adds no completeness definition to the Core. Core Lite v0.2 Stable governs how E+ and E− support claims.</p>
     </main>

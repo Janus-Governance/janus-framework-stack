@@ -79,7 +79,7 @@
   </head>
   <body>
     <div class="container">
-      <h1>Janus Python SDK (v0.1)</h1>
+      <h1>Janus Python SDK demo</h1>
       <h2>Developer surface of the Janus Framework</h2>
       <section>
         <p>Normative reference for Framework guidance: <a href="https://github.com/Janus-Governance/janus-governance-core/blob/janus-core-lite-v0.2.0/core/lite/JANUS_CORE_LITE_v0.2.md">Janus Core Lite v0.2 Stable</a>.</p>
@@ -102,9 +102,13 @@ E-: ['event_missing']
 ECR: 50.0%
 Status: ⚠️ Missing expected events</pre>
         </div>
+        <h3>Human decision example</h3>
+        <p>The example incorporates a fictitious prior act using a configured writer and a separate temporary audit history.</p>
+        <pre><code>python3 runtimes/python-sdk/example.py</code></pre>
+        <p>The candidate entry point is <code>human_decision(act_ref, target_ref, writer=writer)</code>. The v0.1 example's two-argument call raises <code>WRITER_REQUIRED</code> and produces no event.</p>
       </section>
       <div class="button-row">
-        <a class="button" href="https://github.com/Janus-Governance/janus-framework-stack/tree/main/runtimes/python-sdk" target="_blank" rel="noopener">View SDK Source on GitHub</a>
+        <a class="button" href="../runtimes/python-sdk/example.py">View Python example source</a>
         <a class="button" href="/index.html">Back to Framework Landing</a>
       </div>
     </div>

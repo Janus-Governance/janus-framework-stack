@@ -25,9 +25,9 @@ This document uses “completeness” only as an informal description of examini
 
 Given all log records, relevant schemas, and referenced evidence artifacts, an implementation SHOULD be able to deterministically rebuild governance-relevant views and findings. This is the rebuildability rule stated by Core §4; it is not a completeness proof.
 
-## 5. Runtime Illustration
+## 5. Historical runtime illustration
 
-The reference runtime illustrates selected behavior for its generated dataset. It does not prove semantic conformity with the Core.
+The following counts describe a historical illustrative dataset reported in the Framework v0.2.0 documentation. They are separate from the [current synthetic decision demo](demo-run.md), and they provide no evidence of conformity with the Core. [Framework v0.2.0 text](https://github.com/Janus-Governance/janus-framework-stack/blob/92f6a828c64d8616598ece354e5f27e26a9e39ef/docs/janus-theorem.md#5-runtime-illustration)
 
 Example:
 
@@ -37,7 +37,7 @@ Example:
 
 Dataset accounting only: 464 + 536 = 1000.
 
-`HUMAN_DECISION_REGISTERED` is a runtime-specific label associated with the open technical divergence R1-011. The only canonical human-authority event is `HUMAN_DECISION`.
+`HUMAN_DECISION_REGISTERED` was a label of the earlier demo. The canonical human-authority event in Core Lite v0.2 is `HUMAN_DECISION`.
 
 ## 6. Principle
 
