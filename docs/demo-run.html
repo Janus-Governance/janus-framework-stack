@@ -22,6 +22,7 @@
 
       .container {
         max-width: 800px;
+        container-type: inline-size;
         margin: 0 auto;
         padding: 56px 20px 64px;
       }
@@ -43,6 +44,7 @@
 
       h1 {
         font-size: 2rem;
+        font-size: min(2rem, 14cqi);
         font-weight: 700;
         letter-spacing: -0.02em;
         margin: 0 0 18px;
@@ -90,6 +92,7 @@
       }
 
       code {
+        overflow-wrap: anywhere;
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
           "Courier New", monospace;
         font-size: 0.95em;
@@ -105,7 +108,8 @@
         background: #0b0b0b;
         border: 1px solid #1a1a1a;
         border-radius: 10px;
-        overflow: auto;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
       }
 
       pre code {

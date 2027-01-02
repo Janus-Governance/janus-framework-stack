@@ -37,27 +37,47 @@
         margin-top: 0;
         margin-bottom: 2em;
       }
+      a {
+        color: #ffb366;
+        text-underline-offset: 0.18em;
+      }
+      a:focus-visible {
+        outline: 3px solid #ffb366;
+        outline-offset: 4px;
+      }
       pre, code {
         background: #181818;
         color: #ffb86c;
         border-radius: 6px;
-        padding: 0.7em 1em;
-        font-size: 1em;
+        overflow-wrap: anywhere;
+      }
+      code {
+        padding: 0.15em 0.35em;
+      }
+      pre {
+        padding: 0.7em 0.8em;
         text-align: left;
-        overflow-x: auto;
+        white-space: pre-wrap;
+      }
+      pre code {
+        padding: 0;
+        background: transparent;
       }
       .button-row {
         margin: 2.5em 0 1.5em;
         display: flex;
+        flex-wrap: wrap;
         justify-content: center;
         gap: 1.5em;
       }
       a.button {
         display: inline-block;
+        box-sizing: border-box;
+        max-inline-size: 100%;
         background: var(--accent);
-        color: #fff;
+        color: #120b06;
         font-weight: 600;
-        padding: 0.7em 1.6em;
+        padding: 0.7em clamp(0.6em, 4vw, 1.6em);
         border-radius: 5px;
         text-decoration: none;
         transition: background 0.2s;
