@@ -43,6 +43,7 @@
 
       .container {
         max-width: 900px;
+        container-type: inline-size;
         margin: 0 auto;
         padding: 72px 20px 64px;
         text-align: center;
@@ -57,10 +58,18 @@
 
       h1 {
         font-size: 2rem;
+        font-size: min(2rem, 16cqi);
         font-weight: 700;
         letter-spacing: -0.02em;
         margin: 0 0 8px;
-        overflow-wrap: anywhere;
+      }
+
+      .back-link {
+        display: inline-block;
+        max-inline-size: 100%;
+        margin-bottom: 14px;
+        color: #cfcfcf;
+        font-size: 0.95rem;
       }
 
       .subtitle {
@@ -247,10 +256,7 @@
   </head>
   <body>
     <main class="container">
-      <a
-        href="https://janusgovernance.org"
-        style="display: inline-block; margin-bottom: 14px; color: #cfcfcf; font-size: 0.95rem"
-        >Back to Janus → janusgovernance.org</a>
+      <a class="back-link" href="https://janusgovernance.org">Back to Janus → janusgovernance<wbr>.org</a>
       <img class="logo" src="assets/logo/janus-logo.svg" width="160" alt="Janus logo" />
       <h1>Janus Framework</h1>
       <p class="subtitle">Janus Framework helps evaluate recorded evidence and governance conditions for AI-assisted activity.</p>
