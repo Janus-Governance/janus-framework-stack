@@ -60,6 +60,7 @@
         font-weight: 700;
         letter-spacing: -0.02em;
         margin: 0 0 8px;
+        overflow-wrap: anywhere;
       }
 
       .subtitle {
@@ -176,6 +177,41 @@
         text-underline-offset: 3px;
       }
 
+      .quickstart-links {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        margin-bottom: 36px;
+      }
+
+      .quickstart-links a {
+        box-sizing: border-box;
+        min-width: 0;
+        max-width: 100%;
+        padding: 12px 18px;
+        border: 1px solid #393939;
+        border-radius: 8px;
+        background: #222;
+        color: #fff;
+        font-weight: 650;
+        overflow-wrap: anywhere;
+        text-decoration: none;
+      }
+
+      .quickstart-links .primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #120b06;
+      }
+
+      .quickstart-links a:hover { text-decoration: underline; }
+
+      .quickstart-links a:focus-visible {
+        outline: 3px solid #ffb366;
+        outline-offset: 4px;
+      }
+
       .nav {
         margin-top: 26px;
         display: grid;
@@ -222,13 +258,14 @@
         This non-normative Framework provides guidance and reference implementations based on <a href="https://github.com/Janus-Governance/janus-governance-core/blob/janus-core-lite-v0.2.0/core/lite/JANUS_CORE_LITE_v0.2.md" style="color: #ffb366; text-decoration: underline;">Janus Core Lite v0.2 Stable</a>, the normative source. It does not redefine the Core.
       </p>
       <p style="max-width: 540px; margin: 18px auto 28px; color: #cfcfcf; font-size: 1.13rem;">
-        Run an example: the reference runtime records what happened, evaluates recorded expectations, and produces a result you can inspect. The example is illustrative and does not establish conformity.
+        Follow the Node demo guide to run the example locally. The reference runtime records what happened, evaluates recorded expectations, and produces a result you can inspect. The example is illustrative and does not establish conformity.
       </p>
-      <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-bottom: 36px;">
-        <a href="https://framework.janusgovernance.org/docs/sdk.html" style="background: var(--accent); color: #fff; padding: 13px 28px; border-radius: 8px; font-weight: 650; font-size: 1.08rem; text-decoration: none; transition: background 0.2s;">→ Python SDK</a>
-        <a href="/runtimes/" style="background: #222; color: #fff; padding: 13px 28px; border-radius: 8px; font-weight: 650; font-size: 1.08rem; text-decoration: none; transition: background 0.2s;">→ Run reference runtime</a>
-        <a href="/protocol/" style="background: #222; color: #fff; padding: 13px 28px; border-radius: 8px; font-weight: 650; font-size: 1.08rem; text-decoration: none; transition: background 0.2s;">→ Explore protocol</a>
-      </div>
+      <nav class="quickstart-links" aria-label="Framework quickstart">
+        <a class="primary" href="/docs/demo-run.html">Open Node demo guide</a>
+        <a href="/docs/sdk.html">Python SDK guide</a>
+        <a href="/runtimes/">Browse runtimes</a>
+        <a href="/protocol/">Explore protocol</a>
+      </nav>
 
       <section class="content" aria-label="What happens when you run Janus?">
         <div style="margin: 18px auto 18px; color: #cfcfcf; font-size: 1.08rem; max-width: 540px;">
